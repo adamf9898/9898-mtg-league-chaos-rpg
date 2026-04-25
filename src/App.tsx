@@ -10,7 +10,8 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SlotEditor } from '@/components/SlotEditor';
 import { MTGCardDisplay } from '@/components/MTGCardDisplay';
-import { Sparkle, Package, ClockCounterClockwise, Robot, Lightning } from '@phosphor-icons/react';
+import { GameFormatsGuide } from '@/components/GameFormatsGuide';
+import { Sparkle, Package, ClockCounterClockwise, Robot, Lightning, Books } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
@@ -177,7 +178,7 @@ Make it fun, strategic, and thematic!`;
         </motion.header>
 
         <Tabs defaultValue="generator" className="space-y-8">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-2">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 gap-2">
             <TabsTrigger value="generator" className="gap-2">
               <Sparkle size={20} />
               Generator
@@ -193,6 +194,10 @@ Make it fun, strategic, and thematic!`;
             <TabsTrigger value="ai" className="gap-2">
               <Robot size={20} />
               AI Tools
+            </TabsTrigger>
+            <TabsTrigger value="formats" className="gap-2">
+              <Books size={20} />
+              Game Formats
             </TabsTrigger>
           </TabsList>
 
@@ -399,6 +404,10 @@ Make it fun, strategic, and thematic!`;
                 </p>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="formats">
+            <GameFormatsGuide />
           </TabsContent>
         </Tabs>
       </div>
