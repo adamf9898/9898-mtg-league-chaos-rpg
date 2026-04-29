@@ -14,7 +14,8 @@ import { MTGCardDisplay } from '@/components/MTGCardDisplay';
 import { GameFormatsGuide } from '@/components/GameFormatsGuide';
 import { MtgBotWelcome } from '@/components/MtgBotWelcome';
 import { LeagueInfo } from '@/components/LeagueInfo';
-import { Sparkle, Package, ClockCounterClockwise, Robot, Lightning, Books, Scroll, Info } from '@phosphor-icons/react';
+import { FullCardViewer } from '@/components/FullCardViewer';
+import { Sparkle, Package, ClockCounterClockwise, Robot, Lightning, Books, Scroll, Info, Eye } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
@@ -29,6 +30,7 @@ function App() {
   const [aiStory, setAiStory] = useState<string>('');
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [showFullCardViewer, setShowFullCardViewer] = useState(false);
 
   useEffect(() => {
     if (!hasSeenWelcome) {
@@ -375,10 +377,23 @@ Write in first person as mtgBot, with personality, flair, and MTG knowledge. Mak
                 <Card className="border-primary/30">
                   <CardHeader>
                     <CardTitle>Generated Pack</CardTitle>
-                    <CardDescription>
-                      {generatedCards.length > 0
-                        ? `${generatedCards.length} cards generated`
-                        : 'Configure slots and generate a pack to see cards here'}
+                    <CardDescription className="flex items-center justify-between">
+                      <span>
+                        {generatedCards.length > 0
+                          ? `${generatedCards.length} cards generated`
+                          : 'Configure slots and generate a pack to see cards here'}
+                      </span>
+                      {generatedCards.length > 0 && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowFullCardViewer(true)}
+                          className="gap-2 mystical-glow"
+                        >
+                          <Eye size={16} />
+                          View Full Cards
+                        </Button>
+                      )}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -618,6 +633,13 @@ Write in first person as mtgBot, with personality, flair, and MTG knowledge. Mak
           </TabsContent>
         </Tabs>
       </div>
+
+      <FullCardViewer 
+        cards={generatedCards}
+        isOpen={showFullCardViewer}
+        onClose={() => setShowFullCardViewer(false)}
+        title="Chaos Commander Pack - Full View"
+      />
     </div>
   );
 }
