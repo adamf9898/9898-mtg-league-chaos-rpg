@@ -41,8 +41,14 @@ jobs:
 
       - name: Check outdated dependencies
         id: outdated
-        continue-on-error: true
-        run: npm outdated --json > outdated.json
+        run: |
+          set +e
+          npm outdated --json > outdated.json
+          status=$?
+          if [ "$status" -eq 0 ] || [ "$status" -eq 1 ]; then
+            exit 0
+          fi
+          exit "$status"
 
       - name: Create or update iteration issue
         if: always()
@@ -52,7 +58,6 @@ jobs:
           BUILD_CONCLUSION: ${{ steps.build.conclusion }}
           OUTDATED_CONCLUSION: ${{ steps.outdated.conclusion }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          REPOSITORY: ${{ github.repository }}
         with:
           script: |
             const fs = require("fs");
@@ -132,3 +137,27 @@ jobs:
                 body
               });
             }
+
+      - name: Write iteration summary artifact
+        if: always()
+        run: |
+          {
+            echo "Automated Iteration Report"
+            echo "=========================="
+            echo ""
+            echo "Run URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "Timestamp (UTC): $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+            echo ""
+            echo "Quality Checks"
+            echo "- Lint: ${{ steps.lint.conclusion }}"
+            echo "- Build: ${{ steps.build.conclusion }}"
+            echo "- Dependency check: ${{ steps.outdated.conclusion }}"
+          } > iteration-summary.txt
+
+      - name: Upload iteration summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iteration-summary-${{ github.run_id }}
+          path: iteration-summary.txt
+          retention-days: 14

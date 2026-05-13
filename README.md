@@ -151,6 +151,18 @@ This repository includes a scheduled GitHub Actions workflow at:
   - Current lint/build/dependency-check status
   - A dependency outdated summary
   - Suggested next iteration steps
+- Uploads a run artifact (`iteration-summary-<run_id>`) with a compact text summary
+
+## CI Workflow
+
+This repository also includes a CI workflow at:
+`.github/workflows/ci.yml`
+
+- Runs on every push, pull request, and manual dispatch
+- Installs dependencies and runs:
+  - `npm run lint` (non-blocking status signal)
+  - `npm run build` (required)
+- Publishes a short workflow summary in the run UI
 
 ## Credits
 
