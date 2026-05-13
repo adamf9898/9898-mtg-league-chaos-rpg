@@ -128,15 +128,19 @@ An epic, AI-powered Magic the Gathering custom booster pack generator featuring:
 4. **Generate Stories**: Use AI Tools to create thematic narratives for your MTG sessions
 5. **Custom Minigames**: Let AI generate unique gameplay formats for variety
 
-## Run on iPhone (Local Network)
+## Local Network Access (iPhone and Other Devices)
 
 1. Install dependencies:
    - `npm install`
-2. Start the dev server in iPhone-access mode:
-   - `npm run dev:iphone`
-3. On the same Wi-Fi network, open Safari on iPhone and visit:
-   - `http://<your-computer-local-ip>:5000`
-4. If it does not load, allow incoming connections in your OS firewall.
+2. Start the dev server for LAN access:
+   - `npm run dev:lan`
+   - (iPhone shortcut also available: `npm run dev:iphone`)
+3. Find your computer's local IP:
+   - macOS/Linux: `ifconfig` or `ip addr`
+   - Windows: `ipconfig`
+4. On the same Wi-Fi network, open Safari on iPhone and visit:
+   - `http://<your-computer-local-ip>:5000` (example: `http://192.168.1.100:5000`)
+5. If it does not load, allow incoming connections in your OS firewall.
 
 ## Roadmap & Iteration Points
 
