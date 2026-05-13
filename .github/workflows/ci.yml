@@ -34,6 +34,7 @@ jobs:
         run: npm run lint
 
       - name: Build
+        id: build
         run: npm run build
 
       - name: CI summary
@@ -43,5 +44,5 @@ jobs:
             echo "## CI Summary"
             echo ""
             echo "- Lint (non-blocking): ${{ steps.lint.conclusion }}"
-            echo "- Build: success"
+            echo "- Build: ${{ steps.build.conclusion }}"
           } >> "$GITHUB_STEP_SUMMARY"
