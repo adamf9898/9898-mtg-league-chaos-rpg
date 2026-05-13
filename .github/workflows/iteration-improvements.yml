@@ -1,0 +1,134 @@
+name: Iteration Improvements
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: iteration-improvements
+  cancel-in-progress: false
+
+jobs:
+  iterate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
+
+      - name: Check outdated dependencies
+        id: outdated
+        continue-on-error: true
+        run: npm outdated --json > outdated.json
+
+      - name: Create or update iteration issue
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          LINT_CONCLUSION: ${{ steps.lint.conclusion }}
+          BUILD_CONCLUSION: ${{ steps.build.conclusion }}
+          OUTDATED_CONCLUSION: ${{ steps.outdated.conclusion }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+        with:
+          script: |
+            const fs = require("fs");
+
+            const toBadge = (value) => value === "success" ? "✅ Success" : "❌ Failed";
+
+            let outdated = {};
+            try {
+              if (fs.existsSync("outdated.json")) {
+                const content = fs.readFileSync("outdated.json", "utf8").trim();
+                if (content) {
+                  outdated = JSON.parse(content);
+                }
+              }
+            } catch {
+              outdated = {};
+            }
+
+            const outdatedRows = Object.entries(outdated).slice(0, 25);
+            const outdatedSection = outdatedRows.length
+              ? [
+                  "| Package | Current | Wanted | Latest |",
+                  "| --- | --- | --- | --- |",
+                  ...outdatedRows.map(([name, info]) => `| ${name} | ${info.current ?? "-"} | ${info.wanted ?? "-"} | ${info.latest ?? "-"} |`)
+                ].join("\n")
+              : "_No outdated dependencies reported._";
+
+            const now = new Date().toISOString();
+            const body = [
+              "## Automated Iteration Report",
+              "",
+              `Last run: ${now}`,
+              `Workflow run: ${process.env.RUN_URL}`,
+              "",
+              "### Quality Checks",
+              `- Lint: ${toBadge(process.env.LINT_CONCLUSION)}`,
+              `- Build: ${toBadge(process.env.BUILD_CONCLUSION)}`,
+              `- Dependency check: ${toBadge(process.env.OUTDATED_CONCLUSION)}`,
+              "",
+              "### Outdated Dependencies (Top 25)",
+              outdatedSection,
+              "",
+              "### Suggested Next Iteration Steps",
+              "- Fix lint/build failures first if any checks failed.",
+              "- Review outdated dependencies and upgrade high-impact packages.",
+              "- Triage one roadmap item from README and convert it into a scoped issue.",
+              "",
+              "_This issue is maintained automatically every 6 hours._"
+            ].join("\n");
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const title = "Automated Iteration Report";
+
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: "open",
+              per_page: 100
+            });
+
+            const existing = issues.find((issue) => issue.title === title && !issue.pull_request);
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: existing.number,
+                title,
+                body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner,
+                repo,
+                title,
+                body
+              });
+            }

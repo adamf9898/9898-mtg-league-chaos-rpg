@@ -140,6 +140,18 @@ Potential improvements for automated iteration:
 - Planeswalker-focused packs
 - Format legality checkers
 
+## Automated Iteration Workflow
+
+This repository includes a scheduled GitHub Actions workflow at:
+`.github/workflows/iteration-improvements.yml`
+
+- Runs every 6 hours (`0 */6 * * *`) and supports manual `workflow_dispatch`
+- Executes `npm run lint`, `npm run build`, and `npm outdated`
+- Creates or updates a single issue titled **Automated Iteration Report** with:
+  - Current lint/build/dependency-check status
+  - A dependency outdated summary
+  - Suggested next iteration steps
+
 ## Credits
 
 - **Scryfall API**: https://scryfall.com/docs/api
