@@ -136,7 +136,8 @@ An epic, AI-powered Magic the Gathering custom booster pack generator featuring:
    - `npm run dev:lan`
    - (iPhone shortcut also available: `npm run dev:iphone`)
 3. Find your computer's local IP:
-   - macOS/Linux: `ifconfig` or `ip addr`
+   - macOS: `ifconfig`
+   - Linux: `ip addr`
    - Windows: `ipconfig`
 4. On the same Wi-Fi network, open Safari on iPhone and visit:
    - `http://<your-computer-local-ip>:5000` (example: `http://192.168.1.100:5000`)

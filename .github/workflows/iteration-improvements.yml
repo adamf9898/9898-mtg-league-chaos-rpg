@@ -72,7 +72,8 @@ jobs:
                   outdated = JSON.parse(content);
                 }
               }
-            } catch {
+            } catch (error) {
+              console.error("Failed to parse outdated.json:", error.message);
               outdated = {};
             }
 
