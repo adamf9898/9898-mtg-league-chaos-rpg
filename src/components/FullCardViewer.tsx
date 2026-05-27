@@ -1,35 +1,35 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { X } from '@phosphor-icons/react';
+import { ScryfallCard } from '@/lib/types';
+import { motion, AnimatePresence } from 'f
 import { ScryfallCard } from '@/lib/types';
 import { getCardImageUrl, getCardName } from '@/lib/scryfall';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface FullCardViewerProps {
-  cards: ScryfallCard[];
-  isOpen: boolean;
-  onClose: () => void;
-  title?: string;
-}
-
-export function FullCardViewer({ cards, isOpen, onClose, title = 'Generated Pack' }: FullCardViewerProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
+  const [currentIndex, setCurre
   useEffect(() => {
-    if (isOpen && cards.length > 0) {
-      setCurrentIndex(0);
-    }
+      setCurrentIn
   }, [isOpen, cards]);
+  if (!isOpen) re
+ 
 
-  if (!isOpen) return null;
-
-  const currentCard = cards[currentIndex];
-
-  return (
-    <AnimatePresence>
       {isOpen && (
-        <motion.div
+          initial={{ opacity: 0 }}
+
+          onClick={
+          <motion.div
+            animate={{ sc
+     
+            onClick={(
+
+                <motion.h2
+
+                >
+
+          
+                  onC
+                >
+                </B
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -84,31 +84,31 @@ export function FullCardViewer({ cards, isOpen, onClose, title = 'Generated Pack
                               ? 'border-primary mystical-glow scale-110'
                               : 'border-border/30 hover:border-accent/50'
                           }`}
-                        >
+      )}
                           <div className="aspect-[5/7] relative bg-gradient-to-br from-card to-muted">
-                            <img
-                              src={getCardImageUrl(card) || ''}
+}
+                              src={getCardImageUrl(card)}
                               alt={getCardName(card)}
                               className="w-full h-full object-cover"
-                              loading="lazy"
+
                             />
-                          </div>
+
                         </motion.div>
-                      ))}
+
                     </div>
-                  </ScrollArea>
+
                 </div>
 
                 <div className="flex items-center justify-center">
-                  <motion.div
+
                     key={currentIndex}
                     initial={{ opacity: 0, scale: 0.9, rotateY: -10 }}
                     animate={{ opacity: 1, scale: 1, rotateY: 0 }}
                     transition={{ duration: 0.4 }}
                     className="max-w-2xl w-full"
-                  >
+
                     <img
-                      src={getCardImageUrl(currentCard) || ''}
+                      src={getCardImageUrl(currentCard)}
                       alt={getCardName(currentCard)}
                       className="w-full h-auto rounded-xl shadow-2xl mystical-glow"
                     />
@@ -120,14 +120,14 @@ export function FullCardViewer({ cards, isOpen, onClose, title = 'Generated Pack
                       <p className="text-sm text-muted-foreground/80">
                         {currentCard.set_name} • {currentCard.rarity}
                       </p>
-                    </div>
+
                   </motion.div>
-                </div>
+
               </div>
-            </div>
+
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+
   );
-}
+
