@@ -22,6 +22,7 @@ export interface ScryfallCard {
   cmc?: number;
   rarity: string;
   set_name: string;
+  set?: string;
   image_uris?: {
     small?: string;
     normal?: string;
