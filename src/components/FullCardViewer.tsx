@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { ScryfallCard } from '@/lib/types';
 import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { X, Sparkle } from '@phosphor-icons/react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-  cards: ScryfallCard[];
-  onClose: () => void;
-
-interface CardWithArt extends S
+interface FullCardViewerProps {
   cards: ScryfallCard[];
   isOpen: boolean;
   onClose: () => void;
@@ -25,88 +25,8 @@ export function FullCardViewer({ cards, isOpen, onClose, title = 'Generated Pack
     if (isOpen && cards.length > 0) {
       setCardsWithArt(cards.map(card => ({ ...card, isGenerating: false })));
       setCurrentIndex(0);
-      generateArtForCards(cards);
-     
+    }
   }, [isOpen, cards]);
-
-  const generateArtForCards = async (cardList: ScryfallCard[]) => {
-    for (let i = 0; i < cardList.length; i++) {
-      const card = cardList[i];
-      
-      setCardsWithArt(prev => 
-        prev.map((c, idx) => 
-          idx === i ? { ...c, isGenerating: true } : c
-      }
-      );
-
-      try {
-    const typeLine = card.card_faces?.[0]?.type_
-        const imageUrl = await generateCardArt(artPrompt);
-        
-        setCardsWithArt(prev => 
-          prev.map((c, idx) => 
-            idx === i ? { ...c, generatedArtUrl: imageUrl, isGenerating: false } : c
-masterpiece
-        );
-  const extractColors =
-        console.error('Error generating art for card:', card.name, error);
-        setCardsWithArt(prev => 
-          prev.map((c, idx) => 
-            idx === i ? { ...c, isGenerating: false } : c
-          )
-        );
-      }
-    
-  };
-
-  const createArtPrompt = (card: ScryfallCard): string => {
-
-    const typeLine = card.card_faces?.[0]?.type_line || card.type_line;
-    const oracleText = card.card_faces?.[0]?.oracle_text || card.oracle_text || '';
-    const colors = extractColors(card);
-
-    return `Ultra-detailed, hyper-realistic Magic: The Gathering card art for "${name}". 
-Type: ${typeLine}. 
-Colors: ${colors.join(', ')}. 
-Theme: ${oracleText.substring(0, 200)}. 
-Style: Cinematic, epic fantasy, MTG official art style, dramatic lighting, detailed textures, 
-masterpiece quality, full card art composition, no borders, no text overlay.`;
-  };
-
-  const extractColors = (card: ScryfallCard): string[] => {
-    const colorMap: Record<string, string> = {
-      W: 'White/Plains',
-      U: 'Blue/Island',
-      B: 'Black/Swamp',
-      R: 'Red/Mountain',
-      G: 'Green/Forest',
-    }
-
-    const manaCost = card.card_faces?.[0]?.mana_cost || card.mana_cost || '';
-    const colors: string[] = [];
-    
-    for (const [symbol, color] of Object.entries(colorMap)) {
-      if (manaCost.includes(symbol)) {
-        colors.push(color);
-      u
-    }
-
-    if (colors.length === 0) {
-
-      else if (typeLine.includes('Land')) colors.push('Land');
-      else colors.push('Colorless');
-    }
-
-    return colors;
-    
-
-        <motion.div
-    const imagePrompt = spark.llmPrompt`Generate an image URL for the following description: ${prompt}`;
-    const imageUrl = await spark.llm(imagePrompt, 'gpt-4o');
-    return imageUrl;
-    
-
-            <div className="flex items-center jus
 
   const getColorGradient = (card: ScryfallCard): string => {
     const manaCost = card.card_faces?.[0]?.mana_cost || card.mana_cost || '';
@@ -120,37 +40,39 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
 
     if (colors.length === 0) {
       return 'linear-gradient(135deg, oklch(0.30 0.05 0), oklch(0.20 0.03 0))';
-     
+    }
 
-                <ScrollArea cl
+    if (colors.length === 1) {
       return `linear-gradient(135deg, ${colors[0]}, oklch(0.20 0.03 0))`;
-     
+    }
 
-                        animate={{ scale: 1, opacity: 1 }}
+    return `linear-gradient(135deg, ${colors.join(', ')})`;
   };
 
   const getRarityGlow = (rarity: string): string => {
     const rarityMap: Record<string, string> = {
       common: '0 0 20px oklch(0.6 0.1 0 / 0.3)',
-                      >
+      uncommon: '0 0 30px oklch(0.65 0.20 220 / 0.4), 0 0 50px oklch(0.65 0.20 220 / 0.2)',
       rare: '0 0 40px oklch(0.75 0.25 60 / 0.5), 0 0 70px oklch(0.75 0.25 60 / 0.3)',
       mythic: '0 0 50px oklch(0.65 0.30 20 / 0.6), 0 0 90px oklch(0.65 0.30 20 / 0.4)',
     };
     return rarityMap[rarity.toLowerCase()] || rarityMap.common;
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || cardsWithArt.length === 0) return null;
+
+  const currentCard = cardsWithArt[currentIndex];
 
   return (
-                     
+    <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 bg-black/95 backdrop-blur-sm"
-                        <
+        onClick={onClose}
       >
-                  <
+        <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
@@ -160,21 +82,21 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
         >
           <div className="h-full flex flex-col gap-4">
             <div className="flex items-center justify-between">
-                      tr
+              <motion.h2
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 className="text-3xl md:text-4xl font-bold epic-text-gradient"
               >
                 {title}
-                      {cur
+              </motion.h2>
               <Button
-                            src
+                variant="outline"
                 size="icon"
                 onClick={onClose}
                 className="mystical-glow hover:accent-glow transition-all"
-               
+              >
                 <X size={28} />
-                       
+              </Button>
             </div>
 
             <div className="flex-1 grid md:grid-cols-2 gap-6 overflow-hidden">
@@ -186,9 +108,9 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                 <ScrollArea className="flex-1">
                   <div className="grid grid-cols-4 md:grid-cols-5 gap-3 p-2">
                     {cardsWithArt.map((card, idx) => (
-                            </p>
+                      <motion.div
                         key={`${card.id}-${idx}`}
-                      ) : currentCard.isGenerating ? (
+                        initial={{ scale: 0.8, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={{ delay: idx * 0.05 }}
                         whileHover={{ scale: 1.1, y: -4 }}
@@ -202,13 +124,13 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                         <div className="aspect-[5/7] relative bg-gradient-to-br from-card to-muted">
                           {card.generatedArtUrl ? (
                             <img
-                    </div>
+                              src={card.generatedArtUrl}
                               alt={card.name}
-              </div>
+                              className="w-full h-full object-cover"
                             />
-            <div className="flex justify-center gap
+                          ) : card.isGenerating ? (
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <Sparkles className="animate-spin text-accent" size={24} />
+                              <Sparkle className="animate-spin text-accent" size={24} />
                             </div>
                           ) : (
                             <img
@@ -218,29 +140,28 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                                 card.card_faces?.[0]?.image_uris?.normal ||
                                 ''
                               }
-          </div>
+                              alt={card.name}
                               className="w-full h-full object-cover"
-    </AnimatePresence>
+                            />
                           )}
-
+                        </div>
                       </motion.div>
                     ))}
                   </div>
-
+                </ScrollArea>
               </div>
 
               <div className="flex items-center justify-center">
-
+                <AnimatePresence mode="wait">
                   <motion.div
-
+                    key={currentIndex}
                     initial={{ rotateY: -90, opacity: 0 }}
-
+                    animate={{ rotateY: 0, opacity: 1 }}
                     exit={{ rotateY: 90, opacity: 0 }}
                     transition={{ type: 'spring', damping: 20, stiffness: 100 }}
                     className="relative w-full max-w-md aspect-[5/7]"
-
+                    style={{
                       boxShadow: getRarityGlow(currentCard.rarity),
-
                     }}
                   >
                     <div
@@ -248,7 +169,7 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                       style={{
                         background: getColorGradient(currentCard),
                       }}
-
+                    >
                       {currentCard.generatedArtUrl ? (
                         <div className="relative w-full h-full">
                           <img
@@ -260,15 +181,15 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent p-6 pt-20">
                             <h3 className="text-2xl md:text-3xl font-bold text-white mb-2 font-[--font-heading]">
                               {currentCard.card_faces?.[0]?.name || currentCard.name}
-
+                            </h3>
                             <div className="flex items-center gap-3 text-sm mb-3">
                               <span className="text-white/80 font-mono">
                                 {currentCard.mana_cost || currentCard.card_faces?.[0]?.mana_cost || ''}
-
-                              <span className="text-accent font-semibold uppercase tracking-wider">
-
                               </span>
-
+                              <span className="text-accent font-semibold uppercase tracking-wider">
+                                {currentCard.rarity}
+                              </span>
+                            </div>
                             <p className="text-white/90 text-sm font-medium mb-2">
                               {currentCard.card_faces?.[0]?.type_line || currentCard.type_line}
                             </p>
@@ -284,15 +205,15 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                         </div>
                       ) : currentCard.isGenerating ? (
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-                          <Sparkles className="animate-spin text-accent pulse-glow" size={64} />
+                          <Sparkle className="animate-spin text-accent pulse-glow" size={64} />
                           <p className="text-white text-lg font-medium">Generating Art...</p>
                           <p className="text-white/70 text-sm text-center px-8">
                             Creating epic artwork for {currentCard.name}
                           </p>
                         </div>
-
+                      ) : (
                         <img
-
+                          src={
                             currentCard.image_uris?.large ||
                             currentCard.image_uris?.normal ||
                             currentCard.card_faces?.[0]?.image_uris?.large ||
@@ -304,32 +225,32 @@ masterpiece quality, full card art composition, no borders, no text overlay.`;
                         />
                       )}
                     </div>
-
-                )}
-
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="flex justify-center gap-3">
-
+              <Button
                 variant="outline"
                 onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
                 disabled={currentIndex === 0}
-
+                className="btn-glow-hover"
               >
                 Previous
               </Button>
-
+              <Button
                 variant="outline"
                 onClick={() => setCurrentIndex(prev => Math.min(cardsWithArt.length - 1, prev + 1))}
                 disabled={currentIndex === cardsWithArt.length - 1}
                 className="btn-glow-hover"
               >
-
+                Next
               </Button>
-
+            </div>
           </div>
-
+        </motion.div>
       </motion.div>
     </AnimatePresence>
   );
-
+}
