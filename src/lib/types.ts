@@ -1,5 +1,5 @@
 export interface SlotConfig {
-}
+  id: string;
   query: string;
   count: number;
   label?: string;
@@ -7,15 +7,15 @@ export interface SlotConfig {
 
 export interface PackTemplate {
   id: string;
-  type_line: st
-  mana_cost?: string;
-  rarity: string;
-  set?: string;
- 
+  name: string;
+  description: string;
+  slots: SlotConfig[];
+  createdAt: number;
+}
 
-  };
-    name: str
-    oracle_text
+export interface ScryfallCard {
+  id: string;
+  name: string;
   type_line: string;
   oracle_text?: string;
   mana_cost?: string;
@@ -34,17 +34,16 @@ export interface PackTemplate {
     type_line: string;
     oracle_text?: string;
     mana_cost?: string;
-  name: string;
+    image_uris?: {
       small?: string;
-  slots: SlotConfig[];
+      normal?: string;
       large?: string;
-  winCondition: str
     };
-
+  }>;
 }
 
 export interface GeneratedPack {
-
+  id: string;
   templateName: string;
   cards: ScryfallCard[];
   queries: string[];
@@ -52,18 +51,14 @@ export interface GeneratedPack {
 }
 
 export interface MinigameCard {
-
   players: string;
-
   slots: SlotConfig[];
-
   gameplay: string;
   winCondition: string;
   theme: string;
-
+}
 
 export interface AIGenerationRequest {
   type: 'story' | 'minigame' | 'image' | 'improvement';
-
   additionalParams?: Record<string, unknown>;
-
+}
